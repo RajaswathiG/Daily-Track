@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --surface: #18181c;
+    --surface2: #22222a;
+    --surface3: #2a2a35;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f4f3ef;
+    --muted: #8a8a96;
+    --green: #c8f04a;
+    --purple: #7c6fff;
+    --red: #ff6b6b;
+    --teal: #4af0c8;
+    --yellow: #f0c84a;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(13,13,15,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px 0;
+  }
+
+  .app-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.3px;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .app-title span { color: var(--green); }
+
+  .tabs {
+    display: flex;
+    gap: 2px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 4px 10px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .tab-btn.active {
+    color: var(--text);
+    border-bottom-color: var(--green);
+  }
+
+  /* ── TAB PANELS ── */
+  .tab-panel { display: none; padding-bottom: 140px; }
+  .tab-panel.active { display: block; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin: 12px;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    display: inline-block;
+  }
+
+  /* ── FORM FIELDS ── */
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.2px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  input[type="time"],
+  select,
+  textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    padding: 11px 13px;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--purple);
+    background: var(--surface3);
+  }
+
+  input[readonly] {
+    color: var(--green);
+    font-weight: 500;
+    cursor: not-allowed;
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a8a96' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 13px center;
+    padding-right: 36px;
+  }
+
+  select option { background: #22222a; }
+
+  textarea {
+    resize: none;
+    min-height: 70px;
+    line-height: 1.5;
+  }
+
+  /* ── ROW LAYOUT ── */
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+  /* ── AUTO BADGE ── */
+  .auto-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--teal);
+    background: rgba(74,240,200,0.1);
+    border: 1px solid rgba(74,240,200,0.2);
+    border-radius: 4px;
+    padding: 2px 6px;
+    margin-left: 8px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  /* ── TOGGLE BUTTONS ── */
+  .toggle-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .toggle-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+  }
+
+  .toggle-btn.active {
+    background: rgba(200,240,74,0.12);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .toggle-btn.mood-btn {
+    font-size: 22px;
+    padding: 10px;
+    flex: 1;
+  }
+
+  .toggle-btn.mood-btn.active {
+    background: rgba(124,111,255,0.15);
+    border-color: var(--purple);
+    transform: scale(1.1);
+  }
+
+  /* ── CARRY FORWARD BTN ── */
+  .carry-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(74,240,200,0.08);
+    border: 1px solid rgba(74,240,200,0.2);
+    border-radius: var(--radius-sm);
+    color: var(--teal);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 8px 12px;
+    cursor: pointer;
+    width: 100%;
+    justify-content: center;
+    margin-top: 8px;
+    transition: background 0.2s;
+  }
+
+  .carry-btn:hover { background: rgba(74,240,200,0.14); }
+
+  /* ── ALERTS ── */
+  .alert {
+    border-radius: var(--radius-sm);
+    padding: 10px 13px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-top: 10px;
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .alert.show { display: flex; }
+  .alert.warn { background: rgba(240,200,74,0.12); border: 1px solid rgba(240,200,74,0.25); color: var(--yellow); }
+  .alert.error { background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.25); color: var(--red); }
+
+  /* ── SUBMIT BTN ── */
+  .submit-btn {
+    width: calc(100% - 24px);
+    margin: 0 12px 16px;
+    background: var(--green);
+    border: none;
+    border-radius: var(--radius);
+    color: #0d0d0f;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 15px;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .submit-btn:hover { opacity: 0.9; }
+  .submit-btn:active { transform: scale(0.99); }
+
+  /* ── AI CHAT BAR ── */
+  .ai-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0; right: 0;
+    z-index: 100;
+    background: rgba(13,13,15,0.97);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    padding: 10px 12px 12px;
+  }
+
+  .ai-bar.hidden { display: none; }
+
+  .ai-messages {
+    max-height: 130px;
+    overflow-y: auto;
+    margin-bottom: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .ai-msg {
+    font-size: 13px;
+    line-height: 1.4;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    max-width: 100%;
+  }
+
+  .ai-msg.user {
+    background: var(--surface2);
+    color: var(--muted);
+    align-self: flex-end;
+    font-style: italic;
+  }
+
+  .ai-msg.bot {
+    background: rgba(124,111,255,0.12);
+    border: 1px solid rgba(124,111,255,0.2);
+    color: var(--text);
+  }
+
+  .ai-msg.error-msg {
+    background: rgba(255,107,107,0.1);
+    border: 1px solid rgba(255,107,107,0.2);
+    color: var(--red);
+  }
+
+  .ai-no-key {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    padding: 8px 0;
+  }
+
+  .ai-input-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .ai-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 10px 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .ai-input:focus { border-color: var(--purple); }
+  .ai-input::placeholder { color: var(--muted); }
+
+  .ai-send-btn {
+    background: var(--purple);
+    border: none;
+    border-radius: var(--radius-sm);
+    color: #fff;
+    font-size: 18px;
+    width: 42px; height: 42px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: opacity 0.2s;
+  }
+
+  .ai-send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .ai-send-btn:hover:not(:disabled) { opacity: 0.85; }
+
+  .ai-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ai-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--purple);
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* ── LOG TABLE ── */
+  .log-wrap {
+    padding: 12px;
+    padding-bottom: 20px;
+  }
+
+  .log-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .log-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .log-count {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface2);
+    border-radius: 20px;
+    padding: 3px 10px;
+  }
+
+  .log-table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+
+  .log-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 620px;
+  }
+
+  .log-table th {
+    background: var(--surface2);
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 11px 13px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .log-table td {
+    padding: 11px 13px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    color: var(--text);
+  }
+
+  .log-table tr:last-child td { border-bottom: none; }
+
+  .log-table tbody tr {
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .log-table tbody tr:hover { background: var(--surface2); }
+
+  .mood-cell { font-size: 18px; }
+
+  .del-btn {
+    background: rgba(255,107,107,0.1);
+    border: 1px solid rgba(255,107,107,0.2);
+    border-radius: 6px;
+    color: var(--red);
+    font-size: 13px;
+    padding: 4px 9px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .del-btn:hover { background: rgba(255,107,107,0.2); }
+
+  .empty-log {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+
+  .empty-log .big { font-size: 40px; margin-bottom: 10px; }
+  .empty-log p { font-size: 14px; }
+
+  /* ── SETTINGS ── */
+  .settings-wrap { padding: 12px; }
+
+  .settings-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 12px;
+  }
+
+  .settings-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 14px;
+  }
+
+  .key-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .key-row input {
+    flex: 1;
+    font-size: 13px;
+    font-family: monospace;
+  }
+
+  .save-key-btn {
+    background: var(--purple);
+    border: none;
+    border-radius: var(--radius-sm);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 16px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.2s;
+  }
+
+  .save-key-btn:hover { opacity: 0.85; }
+
+  .key-status {
+    font-size: 12px;
+    margin-top: 8px;
+    display: none;
+  }
+
+  .key-status.ok { color: var(--green); display: block; }
+  .key-status.err { color: var(--red); display: block; }
+
+  .danger-btn {
+    background: rgba(255,107,107,0.1);
+    border: 1px solid rgba(255,107,107,0.2);
+    border-radius: var(--radius-sm);
+    color: var(--red);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 11px 16px;
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.2s;
+    margin-top: 6px;
+  }
+
+  .danger-btn:hover { background: rgba(255,107,107,0.18); }
+
+  /* ── SPENDING SUB-FIELDS ── */
+  .spending-extra {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .spending-extra.show { display: flex; }
+
+  /* ── DIALOG ── */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .overlay.show { display: flex; }
+
+  .dialog {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 24px;
+    max-width: 340px;
+    width: 100%;
+  }
+
+  .dialog-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .dialog-body {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+
+  .dialog-btns {
+    display: flex;
+    gap: 10px;
+  }
+
+  .dialog-btn {
+    flex: 1;
+    padding: 11px;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: opacity 0.2s;
+  }
+
+  .dialog-btn.yes {
+    background: var(--green);
+    color: #0d0d0f;
+  }
+
+  .dialog-btn.no {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  /* ── SPINNER ── */
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--green);
+    color: #0d0d0f;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 20px;
+    border-radius: 30px;
+    z-index: 300;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  /* ── MISC ── */
+  .note-field label { display: flex; align-items: center; }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- DIALOG: Past midnight -->
+<div class="overlay" id="midnightOverlay">
+  <div class="dialog">
+    <div class="dialog-title">🌙 Past Midnight?</div>
+    <div class="dialog-body">The sleep time you entered is between midnight and 6 AM. Did you sleep past midnight?</div>
+    <div class="dialog-btns">
+      <button class="dialog-btn yes" onclick="handleMidnight(true)">Yes, add 24hrs</button>
+      <button class="dialog-btn no" onclick="handleMidnight(false)">No, same day</button>
+    </div>
+  </div>
+</div>
+
+<!-- DIALOG: Before 6AM -->
+<div class="overlay" id="earlyOverlay">
+  <div class="dialog">
+    <div class="dialog-title">🌅 Early Bird</div>
+    <div class="dialog-body">It's before 6 AM. Is this entry for yesterday?</div>
+    <div class="dialog-btns">
+      <button class="dialog-btn yes" onclick="handleEarlyMorning(true)">Yes, yesterday</button>
+      <button class="dialog-btn no" onclick="handleEarlyMorning(false)">No, today</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="app-header">
+  <div class="app-title">daily<span>.</span>track</div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('today', this)">📋 Today</button>
+    <button class="tab-btn" onclick="switchTab('log', this)">📄 Log</button>
+    <button class="tab-btn" onclick="switchTab('settings', this)">⚙️ Settings</button>
+  </div>
+</div>
+
+<!-- ══ TODAY TAB ══ -->
+<div class="tab-panel active" id="tab-today">
+
+  <!-- CARD 1: Sleep -->
+  <div class="card">
+    <div class="card-title"><span class="card-title-dot"></span>Sleep</div>
+
+    <div class="field">
+      <label>Date</label>
+      <input type="date" id="entryDate">
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label>Wake-up Time</label>
+        <input type="time" id="wakeTime" onchange="calcSleep()">
+      </div>
+      <div class="field">
+        <label>Sleep Time</label>
+        <input type="time" id="sleepTime" onchange="onSleepTimeChange()">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Sleep Duration <span class="auto-badge">AUTO</span></label>
+      <input type="text" id="sleepDuration" readonly placeholder="—">
+    </div>
+
+    <div class="alert warn" id="sleepWarn">⚠️ <span id="sleepWarnMsg"></span></div>
+  </div>
+
+  <!-- CARD 2: Tasks -->
+  <div class="card">
+    <div class="card-title"><span class="card-title-dot" style="background:var(--purple)"></span>Tasks</div>
+
+    <div class="row-3">
+      <div class="field">
+        <label>Planned</label>
+        <input type="number" id="tasksPlanned" min="0" oninput="calcTasks()">
+      </div>
+      <div class="field">
+        <label>Completed</label>
+        <input type="number" id="tasksCompleted" min="0" oninput="calcTasks()">
+      </div>
+      <div class="field">
+        <label>Missed <span class="auto-badge">AUTO</span></label>
+        <input type="number" id="tasksMissed" readonly>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Task Success Rate <span class="auto-badge">AUTO</span></label>
+      <input type="text" id="taskSuccessRate" readonly placeholder="—">
+    </div>
+
+    <div class="alert error" id="taskAlert">⚠️ <span id="taskAlertMsg"></span></div>
+  </div>
+
+  <!-- CARD 3: Productivity -->
+  <div class="card">
+    <div class="card-title"><span class="card-title-dot" style="background:var(--teal)"></span>Productivity</div>
+
+    <div class="row-2">
+      <div class="field">
+        <label>Productive Hrs</label>
+        <input type="number" id="productiveHours" min="0" max="24" step="0.5" oninput="calcFocus()">
+      </div>
+      <div class="field">
+        <label>Distraction Hrs</label>
+        <input type="number" id="distractionHours" min="0" max="24" step="0.5" oninput="calcFocus()">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Focus Ratio % <span class="auto-badge">AUTO</span></label>
+      <input type="text" id="focusRatio" readonly placeholder="—">
+    </div>
+
+    <div class="alert error" id="hoursAlert">⚠️ Productive + Distraction hours exceed 24!</div>
+  </div>
+
+  <!-- CARD 4: Money -->
+  <div class="card">
+    <div class="card-title"><span class="card-title-dot" style="background:var(--yellow)"></span>Money</div>
+
+    <div class="field">
+      <label>Money Spent (₹)</label>
+      <input type="number" id="moneySpent" min="0" step="1" oninput="onMoneyInput()">
+    </div>
+
+    <!-- Spending extra fields -->
+    <div class="spending-extra" id="spendingExtra">
+      <div class="field">
+        <label>Necessary?</label>
+        <div class="toggle-group">
+          <button class="toggle-btn" onclick="setNecessary('Yes', this)">Yes</button>
+          <button class="toggle-btn" onclick="setNecessary('No', this)">No</button>
+          <button class="toggle-btn" onclick="setNecessary('Partially', this)">Partially</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Category</label>
+        <select id="spendingCategory">
+          <option value="">— Select —</option>
+          <option>Food & Groceries</option>
+          <option>Transport</option>
+          <option>Education/Books</option>
+          <option>Health/Medical</option>
+          <option>Entertainment</option>
+          <option>Impulse/Craving</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Reason (optional)</label>
+        <input type="text" id="spendingReason" placeholder="e.g. Lunch at canteen">
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:14px">
+      <label>Remaining Balance (₹)</label>
+      <input type="number" id="remainingBalance" min="0" step="1" oninput="checkBalance()">
+      <button class="carry-btn" onclick="carryForwardBalance()">↩ Carry forward yesterday's balance</button>
+    </div>
+
+    <div class="alert error" id="balanceAlert">⚠️ Money spent exceeds remaining balance!</div>
+  </div>
+
+  <!-- CARD 5: Reflection -->
+  <div class="card">
+    <div class="card-title"><span class="card-title-dot" style="background:var(--red)"></span>Reflection</div>
+
+    <div class="field">
+      <label>Mood</label>
+      <div class="toggle-group">
+        <button class="toggle-btn mood-btn" onclick="setMood('happy', this)">😊</button>
+        <button class="toggle-btn mood-btn" onclick="setMood('neutral', this)">😐</button>
+        <button class="toggle-btn mood-btn" onclick="setMood('sad', this)">😔</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>One line note (optional)</label>
+      <input type="text" id="note" placeholder="How did it go?">
+    </div>
+
+    <div class="field">
+      <label>Tomorrow's intention (optional)</label>
+      <input type="text" id="tomorrowIntention" placeholder="What's your goal for tomorrow?">
+    </div>
+  </div>
+
+  <button class="submit-btn" onclick="saveEntry()">Save Today's Entry</button>
+</div>
+
+<!-- ══ LOG TAB ══ -->
+<div class="tab-panel" id="tab-log">
+  <div class="log-wrap">
+    <div class="log-header">
+      <div class="log-title">Entry Log</div>
+      <div class="log-count" id="logCount">0 entries</div>
+    </div>
+    <div id="logContent"></div>
+  </div>
+</div>
+
+<!-- ══ SETTINGS TAB ══ -->
+<div class="tab-panel" id="tab-settings">
+  <div class="settings-wrap">
+    <div class="settings-section">
+      <div class="settings-title">🤖 AI Agent (Gemini)</div>
+
+      <!-- Key status banner -->
+      <div id="keyBanner" style="display:none;align-items:center;gap:10px;background:rgba(200,240,74,0.08);border:1px solid rgba(200,240,74,0.2);border-radius:10px;padding:12px 14px;margin-bottom:14px;">
+        <span style="font-size:20px">🔐</span>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--green)">API Key Saved</div>
+          <div id="keyPreview" style="font-size:11px;color:var(--muted);font-family:monospace;margin-top:2px"></div>
+        </div>
+        <button onclick="removeGeminiKey()" style="margin-left:auto;background:rgba(255,107,107,0.12);border:1px solid rgba(255,107,107,0.2);border-radius:6px;color:var(--red);font-size:11px;font-weight:600;padding:4px 10px;cursor:pointer;white-space:nowrap">Remove</button>
+      </div>
+
+      <div id="noKeyBanner" style="display:none;align-items:center;gap:10px;background:rgba(255,107,107,0.07);border:1px solid rgba(255,107,107,0.18);border-radius:10px;padding:12px 14px;margin-bottom:14px;">
+        <span style="font-size:18px">⚠️</span>
+        <div style="font-size:13px;color:var(--red);font-weight:500">No API key set — AI Agent is disabled</div>
+      </div>
+
+      <div class="field">
+        <label>Enter / Update Gemini API Key</label>
+        <div class="key-row">
+          <input type="password" id="geminiKey" placeholder="AIza..." autocomplete="off">
+          <button class="save-key-btn" onclick="saveGeminiKey()">Save</button>
+        </div>
+        <div class="key-status" id="keyStatus"></div>
+      </div>
+
+      <div style="background:var(--surface2);border-radius:10px;padding:13px;margin-top:12px;font-size:12px;color:var(--muted);line-height:1.7">
+        <div style="font-weight:600;color:var(--text);margin-bottom:4px">🔒 Your key is stored permanently in this browser</div>
+        Code updates, page refreshes, and "Clear All Entries" <strong style="color:var(--text)">will never delete your key</strong>. Only clicking "Remove" above will clear it.<br><br>
+        Get a free key → <strong style="color:var(--teal)">aistudio.google.com</strong>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-title">⚠️ Danger Zone</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:4px;line-height:1.5">
+        Deletes all tracker entries. <strong style="color:var(--text)">Your API key is NOT affected.</strong>
+      </p>
+      <button class="danger-btn" onclick="clearAllData()">🗑 Clear All Entries</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ AI CHAT BAR ══ -->
+<div class="ai-bar" id="aiBar">
+  <div class="ai-label">
+    <span class="ai-dot"></span>
+    AI Agent
+  </div>
+  <div class="ai-messages" id="aiMessages"></div>
+  <div id="noKeyMsg" class="ai-no-key" style="display:none">
+    🔑 Add Gemini API key in Settings to use AI Agent
+  </div>
+  <div class="ai-input-row">
+    <input class="ai-input" id="aiInput" placeholder="Tell me about your day…" onkeydown="if(event.key==='Enter')sendAiMsg()">
+    <button class="ai-send-btn" id="aiSendBtn" onclick="sendAiMsg()">↑</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+// ── API KEY ── replace value below ──
+const GEMINI_API_KEY = 'YOUR_API_KEY_HERE';
+
+let currentMood = '';
+let spendingNecessary = '';
+let pastMidnight = false;
+let balanceCarriedForward = false;
+let aiHistory = [];
+let editingId = null;
+let pendingSleepTime = '';
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  initDate();
+  checkEarlyMorning();
+  loadGeminiKey();
+  checkAiBar();
+  renderLog();
+});
+
+function initDate() {
+  const d = document.getElementById('entryDate');
+  d.value = todayStr();
+}
+
+function todayStr(offset = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return d.toISOString().slice(0, 10);
+}
+
+function checkEarlyMorning() {
+  const h = new Date().getHours();
+  if (h >= 0 && h < 6) {
+    document.getElementById('earlyOverlay').classList.add('show');
+  }
+}
+
+// ══════════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════════
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+
+  const aiBar = document.getElementById('aiBar');
+  if (name === 'today') {
+    aiBar.classList.remove('hidden');
+  } else {
+    aiBar.classList.add('hidden');
+  }
+
+  if (name === 'log') renderLog();
+}
+
+// ══════════════════════════════════════════
+//  DIALOGS
+// ══════════════════════════════════════════
+function handleEarlyMorning(isYesterday) {
+  document.getElementById('earlyOverlay').classList.remove('show');
+  if (isYesterday) {
+    document.getElementById('entryDate').value = todayStr(-1);
+  }
+}
+
+function onSleepTimeChange() {
+  const val = document.getElementById('sleepTime').value;
+  if (!val) return;
+  const [h] = val.split(':').map(Number);
+  if (h >= 0 && h < 6) {
+    pendingSleepTime = val;
+    document.getElementById('midnightOverlay').classList.add('show');
+  } else {
+    pastMidnight = false;
+    calcSleep();
+  }
+}
+
+function handleMidnight(yes) {
+  document.getElementById('midnightOverlay').classList.remove('show');
+  pastMidnight = yes;
+  calcSleep();
+}
+
+// ══════════════════════════════════════════
+//  CALCULATIONS
+// ══════════════════════════════════════════
+function calcSleep() {
+  const wake = document.getElementById('wakeTime').value;
+  const sleep = document.getElementById('sleepTime').value;
+  const durEl = document.getElementById('sleepDuration');
+  const warnEl = document.getElementById('sleepWarn');
+  const warnMsg = document.getElementById('sleepWarnMsg');
+
+  if (!wake || !sleep) { durEl.value = ''; return; }
+
+  const [wH, wM] = wake.split(':').map(Number);
+  const [sH, sM] = sleep.split(':').map(Number);
+
+  let wakeMin = wH * 60 + wM;
+  let sleepMin = sH * 60 + sM;
+
+  // Sleep is before wake → past midnight
+  let diff;
+  if (pastMidnight || sleepMin < wakeMin) {
+    diff = (sleepMin + 1440) - wakeMin;
+    if (!pastMidnight && sleepMin >= wakeMin) diff = sleepMin - wakeMin;
+  } else {
+    diff = sleepMin - wakeMin;
+  }
+
+  const hrs = diff / 60;
+  durEl.value = hrs.toFixed(1) + ' hrs';
+
+  // Warnings
+  warnEl.classList.remove('show');
+  if (hrs < 5) {
+    warnMsg.textContent = 'Sleep duration is under 5 hours. Rest is important!';
+    warnEl.classList.add('show');
+  } else if (hrs > 12) {
+    warnMsg.textContent = 'Sleep duration exceeds 12 hours. Are you okay?';
+    warnEl.classList.add('show');
+  }
+}
+
+function calcTasks() {
+  const planned = parseInt(document.getElementById('tasksPlanned').value) || 0;
+  const completed = parseInt(document.getElementById('tasksCompleted').value) || 0;
+  const alert = document.getElementById('taskAlert');
+  const alertMsg = document.getElementById('taskAlertMsg');
+
+  const missed = Math.max(0, planned - completed);
+  document.getElementById('tasksMissed').value = missed;
+
+  if (planned > 0) {
+    document.getElementById('taskSuccessRate').value = ((completed / planned) * 100).toFixed(1) + '%';
+  } else {
+    document.getElementById('taskSuccessRate').value = '';
+  }
+
+  alert.classList.remove('show');
+  if (completed > planned && planned > 0) {
+    alertMsg.textContent = 'Completed tasks exceed planned tasks!';
+    alert.classList.add('show');
+  }
+}
+
+function calcFocus() {
+  const prod = parseFloat(document.getElementById('productiveHours').value) || 0;
+  const dist = parseFloat(document.getElementById('distractionHours').value) || 0;
+  const alert = document.getElementById('hoursAlert');
+
+  if (prod + dist > 24) {
+    alert.classList.add('show');
+  } else {
+    alert.classList.remove('show');
+  }
+
+  const total = prod + dist;
+  if (total > 0) {
+    document.getElementById('focusRatio').value = ((prod / total) * 100).toFixed(1) + '%';
+  } else {
+    document.getElementById('focusRatio').value = '';
+  }
+}
+
+function onMoneyInput() {
+  const val = parseFloat(document.getElementById('moneySpent').value);
+  const extra = document.getElementById('spendingExtra');
+  if (val > 0) {
+    extra.classList.add('show');
+  } else {
+    extra.classList.remove('show');
+  }
+  checkBalance();
+}
+
+function checkBalance() {
+  const spent = parseFloat(document.getElementById('moneySpent').value) || 0;
+  const balance = parseFloat(document.getElementById('remainingBalance').value) || 0;
+  const alert = document.getElementById('balanceAlert');
+  if (spent > balance && balance > 0) {
+    alert.classList.add('show');
+  } else {
+    alert.classList.remove('show');
+  }
+}
+
+function setNecessary(val, btn) {
+  spendingNecessary = val;
+  document.querySelectorAll('#spendingExtra .toggle-group .toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function setMood(val, btn) {
+  currentMood = val;
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function carryForwardBalance() {
+  const entries = getEntries();
+  if (!entries.length) { showToast('No previous entries found'); return; }
+  const last = entries[entries.length - 1];
+  if (last.remainingBalance !== undefined && last.remainingBalance !== null) {
+    document.getElementById('remainingBalance').value = last.remainingBalance;
+    balanceCarriedForward = true;
+    checkBalance();
+    showToast('Balance carried from ' + last.date);
+  } else {
+    showToast('No balance in last entry');
+  }
+}
+
+// ══════════════════════════════════════════
+//  SAVE / LOAD ENTRY
+// ══════════════════════════════════════════
+function getEntries() {
+  try { return JSON.parse(localStorage.getItem('tracker_entries') || '[]'); } catch { return []; }
+}
+
+function saveEntries(arr) {
+  localStorage.setItem('tracker_entries', JSON.stringify(arr));
+}
+
+function getSleepDurationNum() {
+  const val = document.getElementById('sleepDuration').value;
+  if (!val) return null;
+  return parseFloat(val);
+}
+
+function saveEntry() {
+  const date = document.getElementById('entryDate').value;
+  if (!date) { showToast('Please set a date!'); return; }
+
+  const planned = parseInt(document.getElementById('tasksPlanned').value) || 0;
+  const completed = parseInt(document.getElementById('tasksCompleted').value) || 0;
+  const prod = parseFloat(document.getElementById('productiveHours').value) || 0;
+  const dist = parseFloat(document.getElementById('distractionHours').value) || 0;
+  const spent = parseFloat(document.getElementById('moneySpent').value) || 0;
+
+  const entry = {
+    id: editingId || Date.now(),
+    date,
+    wakeTime: document.getElementById('wakeTime').value,
+    sleepTime: document.getElementById('sleepTime').value,
+    sleepDuration: getSleepDurationNum(),
+    pastMidnight,
+    tasksPlanned: planned,
+    tasksCompleted: completed,
+    tasksMissed: Math.max(0, planned - completed),
+    taskSuccessRate: planned > 0 ? parseFloat(((completed / planned) * 100).toFixed(1)) : 0,
+    productiveHours: prod,
+    distractionHours: dist,
+    focusRatio: (prod + dist) > 0 ? parseFloat(((prod / (prod + dist)) * 100).toFixed(1)) : 0,
+    moneySpent: spent,
+    spendingNecessary: spent > 0 ? spendingNecessary : '',
+    spendingCategory: spent > 0 ? document.getElementById('spendingCategory').value : '',
+    spendingReason: spent > 0 ? document.getElementById('spendingReason').value : '',
+    remainingBalance: parseFloat(document.getElementById('remainingBalance').value) || 0,
+    balanceCarriedForward,
+    mood: currentMood,
+    note: document.getElementById('note').value,
+    tomorrowIntention: document.getElementById('tomorrowIntention').value,
+    trackerFilled: true
+  };
+
+  let entries = getEntries();
+  if (editingId) {
+    entries = entries.map(e => e.id === editingId ? entry : e);
+    editingId = null;
+  } else {
+    entries.push(entry);
+  }
+
+  saveEntries(entries);
+  showToast('✓ Entry saved!');
+  resetForm();
+  renderLog();
+}
+
+function resetForm() {
+  document.getElementById('entryDate').value = todayStr();
+  ['wakeTime','sleepTime'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('sleepDuration').value = '';
+  ['tasksPlanned','tasksCompleted','tasksMissed','productiveHours','distractionHours',
+   'moneySpent','remainingBalance','spendingReason'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('taskSuccessRate').value = '';
+  document.getElementById('focusRatio').value = '';
+  document.getElementById('spendingCategory').value = '';
+  document.getElementById('note').value = '';
+  document.getElementById('tomorrowIntention').value = '';
+  document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('spendingExtra').classList.remove('show');
+  document.querySelectorAll('.alert').forEach(a => a.classList.remove('show'));
+  currentMood = '';
+  spendingNecessary = '';
+  pastMidnight = false;
+  balanceCarriedForward = false;
+  editingId = null;
+}
+
+function loadEntryToForm(entry) {
+  document.getElementById('entryDate').value = entry.date || '';
+  document.getElementById('wakeTime').value = entry.wakeTime || '';
+  document.getElementById('sleepTime').value = entry.sleepTime || '';
+  document.getElementById('sleepDuration').value = entry.sleepDuration ? entry.sleepDuration + ' hrs' : '';
+  document.getElementById('tasksPlanned').value = entry.tasksPlanned || '';
+  document.getElementById('tasksCompleted').value = entry.tasksCompleted || '';
+  document.getElementById('tasksMissed').value = entry.tasksMissed || '';
+  document.getElementById('taskSuccessRate').value = entry.taskSuccessRate ? entry.taskSuccessRate + '%' : '';
+  document.getElementById('productiveHours').value = entry.productiveHours || '';
+  document.getElementById('distractionHours').value = entry.distractionHours || '';
+  document.getElementById('focusRatio').value = entry.focusRatio ? entry.focusRatio + '%' : '';
+  document.getElementById('moneySpent').value = entry.moneySpent || '';
+  document.getElementById('spendingCategory').value = entry.spendingCategory || '';
+  document.getElementById('spendingReason').value = entry.spendingReason || '';
+  document.getElementById('remainingBalance').value = entry.remainingBalance || '';
+  document.getElementById('note').value = entry.note || '';
+  document.getElementById('tomorrowIntention').value = entry.tomorrowIntention || '';
+
+  if (entry.moneySpent > 0) document.getElementById('spendingExtra').classList.add('show');
+
+  // Necessary toggle
+  spendingNecessary = entry.spendingNecessary || '';
+  document.querySelectorAll('#spendingExtra .toggle-group .toggle-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent.trim() === spendingNecessary);
+  });
+
+  // Mood
+  currentMood = entry.mood || '';
+  const moodMap = { happy: '😊', neutral: '😐', sad: '😔' };
+  document.querySelectorAll('.mood-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent.trim() === moodMap[currentMood]);
+  });
+
+  pastMidnight = entry.pastMidnight || false;
+  balanceCarriedForward = entry.balanceCarriedForward || false;
+  editingId = entry.id;
+
+  switchTab('today', document.querySelector('.tab-btn'));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  showToast('Entry loaded for editing');
+}
+
+// ══════════════════════════════════════════
+//  LOG TABLE
+// ══════════════════════════════════════════
+function renderLog() {
+  const entries = getEntries();
+  const el = document.getElementById('logContent');
+  const countEl = document.getElementById('logCount');
+  countEl.textContent = entries.length + ' entr' + (entries.length === 1 ? 'y' : 'ies');
+
+  if (!entries.length) {
+    el.innerHTML = '<div class="empty-log"><div class="big">📭</div><p>No entries yet. Fill out today\'s form to get started.</p></div>';
+    return;
+  }
+
+  const moodEmoji = { happy: '😊', neutral: '😐', sad: '😔', '': '—' };
+  const rows = [...entries].reverse().map(e => `
+    <tr onclick="loadEntryToForm(getEntryById(${e.id}))">
+      <td><strong>${e.date}</strong></td>
+      <td>${e.wakeTime || '—'}</td>
+      <td>${e.sleepTime || '—'}</td>
+      <td>${e.sleepDuration ? e.sleepDuration + 'h' : '—'}</td>
+      <td>${e.tasksCompleted || 0}/${e.tasksPlanned || 0}</td>
+      <td>${e.focusRatio ? e.focusRatio + '%' : '—'}</td>
+      <td>${e.moneySpent ? '₹' + e.moneySpent : '—'}</td>
+      <td class="mood-cell">${moodEmoji[e.mood] || '—'}</td>
+      <td style="color:var(--muted);max-width:120px;overflow:hidden;text-overflow:ellipsis">${e.note || '—'}</td>
+      <td><button class="del-btn" onclick="event.stopPropagation();deleteEntry(${e.id})">✕</button></td>
+    </tr>
+  `).join('');
+
+  el.innerHTML = `
+    <div class="log-table-wrap">
+      <table class="log-table">
+        <thead>
+          <tr>
+            <th>Date</th><th>Wake</th><th>Sleep</th><th>Hrs</th>
+            <th>Tasks</th><th>Focus%</th><th>Spent</th><th>Mood</th>
+            <th>Note</th><th></th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+
+function getEntryById(id) {
+  return getEntries().find(e => e.id === id);
+}
+
+function deleteEntry(id) {
+  if (!confirm('Delete this entry?')) return;
+  saveEntries(getEntries().filter(e => e.id !== id));
+  renderLog();
+  showToast('Entry deleted');
+}
+
+// ══════════════════════════════════════════
+//  SETTINGS
+// ══════════════════════════════════════════
+function loadGeminiKey() {
+  const key = localStorage.getItem('gemini_api_key') || '';
+  // Don't pre-fill the input — just show status banners
+  updateKeyBanners(key);
+  checkAiBar();
+}
+
+function updateKeyBanners(key) {
+  const keyBanner = document.getElementById('keyBanner');
+  const noKeyBanner = document.getElementById('noKeyBanner');
+  const keyPreview = document.getElementById('keyPreview');
+  if (key) {
+    keyBanner.style.display = 'flex';
+    noKeyBanner.style.display = 'none';
+    // Show masked preview: AIza••••••••••••••XyZ
+    const masked = key.length > 8
+      ? key.slice(0, 4) + '•'.repeat(Math.min(key.length - 8, 16)) + key.slice(-4)
+      : '••••••••';
+    keyPreview.textContent = masked;
+  } else {
+    keyBanner.style.display = 'none';
+    noKeyBanner.style.display = 'flex';
+  }
+}
+
+function saveGeminiKey() {
+  const key = document.getElementById('geminiKey').value.trim();
+  const st = document.getElementById('keyStatus');
+  if (!key) {
+    st.textContent = '⚠ Please enter a key first.';
+    st.className = 'key-status err';
+    setTimeout(() => { st.className = 'key-status'; }, 3000);
+    return;
+  }
+  localStorage.setItem('gemini_api_key', key);
+  document.getElementById('geminiKey').value = ''; // clear input after saving
+  st.textContent = '✓ Key saved permanently!';
+  st.className = 'key-status ok';
+  updateKeyBanners(key);
+  checkAiBar();
+  setTimeout(() => { st.className = 'key-status'; }, 3000);
+}
+
+function removeGeminiKey() {
+  if (!confirm('Remove your Gemini API key? AI Agent will be disabled until you add a new one.')) return;
+  localStorage.removeItem('gemini_api_key');
+  document.getElementById('geminiKey').value = '';
+  updateKeyBanners('');
+  checkAiBar();
+  showToast('API key removed');
+}
+
+function checkAiBar() {
+  document.getElementById('noKeyMsg').style.display = 'none';
+  document.getElementById('aiInput').disabled = false;
+  document.getElementById('aiSendBtn').disabled = false;
+}
+
+function clearAllData() {
+  if (!confirm('This will delete ALL tracker entries permanently. Are you sure?')) return;
+  localStorage.removeItem('tracker_entries');
+  renderLog();
+  showToast('All entries cleared');
+}
+
+// ══════════════════════════════════════════
+//  AI AGENT
+// ══════════════════════════════════════════
+function addAiMsg(text, type = 'bot') {
+  const msgs = document.getElementById('aiMessages');
+  const div = document.createElement('div');
+  div.className = 'ai-msg ' + type;
+  div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  aiHistory.push({ type, text });
+  // Keep last 5
+  while (msgs.children.length > 5) msgs.removeChild(msgs.firstChild);
+}
+
+async function sendAiMsg() {
+  const input = document.getElementById('aiInput');
+  const sendBtn = document.getElementById('aiSendBtn');
+  const userText = input.value.trim();
+  if (!userText) return;
+
+  const key = GEMINI_API_KEY;
+
+  addAiMsg(userText, 'user');
+  input.value = '';
+  sendBtn.disabled = true;
+  sendBtn.innerHTML = '<span class="spinner"></span>';
+
+  const systemPrompt = `You are a daily tracker form assistant.
+The user will give natural language input about their day. Extract the relevant fields and return ONLY a valid JSON object with the fields to update.
+Return ONLY JSON, no explanation, no markdown, no code fences.
+
+Available fields:
+wakeTime (HH:MM 24hr format)
+sleepTime (HH:MM 24hr format)
+tasksPlanned (number)
+tasksCompleted (number)
+productiveHours (number)
+distractionHours (number)
+moneySpent (number)
+spendingNecessary (Yes/No/Partially)
+spendingCategory (exact: Food & Groceries / Transport / Education/Books / Health/Medical / Entertainment / Impulse/Craving / Other)
+spendingReason (string)
+remainingBalance (number)
+mood (happy/neutral/sad)
+note (string)
+tomorrowIntention (string)
+
+Only include fields mentioned by user.
+Example output: {"wakeTime":"06:30","tasksPlanned":10,"tasksCompleted":7,"mood":"happy"}`;
+
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${key}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: systemPrompt + '\n\nUser: ' + userText }] }]
+        })
+      }
+    );
+
+    const data = await res.json();
+
+    if (data.error) throw new Error(data.error.message);
+
+    let raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    raw = raw.replace(/```json|```/g, '').trim();
+
+    const updates = JSON.parse(raw);
+    applyAiUpdates(updates, userText);
+
+  } catch (err) {
+    console.error(err);
+    const errDiv = document.createElement('div');
+    errDiv.className = 'ai-msg error-msg';
+    errDiv.innerHTML = `❌ Error: ${err.message} <button onclick="this.parentElement.remove();document.getElementById('aiInput').value='${userText.replace(/'/g, "")}';" style="margin-left:8px;background:none;border:1px solid var(--red);color:var(--red);border-radius:4px;padding:2px 8px;font-size:12px;cursor:pointer">Retry</button>`;
+    document.getElementById('aiMessages').appendChild(errDiv);
+    document.getElementById('aiMessages').scrollTop = 9999;
+    localStorage.setItem('ai_last_error', err.message);
+  } finally {
+    sendBtn.disabled = false;
+    sendBtn.innerHTML = '↑';
+  }
+}
+
+function applyAiUpdates(updates, userText) {
+  const changed = [];
+
+  const fieldMap = {
+    wakeTime: { id: 'wakeTime', label: 'Wake Time', fmt: v => v },
+    sleepTime: { id: 'sleepTime', label: 'Sleep Time', fmt: v => v },
+    tasksPlanned: { id: 'tasksPlanned', label: 'Tasks Planned', fmt: v => v },
+    tasksCompleted: { id: 'tasksCompleted', label: 'Tasks Completed', fmt: v => v },
+    productiveHours: { id: 'productiveHours', label: 'Productive Hours', fmt: v => v },
+    distractionHours: { id: 'distractionHours', label: 'Distraction Hours', fmt: v => v },
+    moneySpent: { id: 'moneySpent', label: 'Money Spent', fmt: v => '₹' + v },
+    spendingCategory: { id: 'spendingCategory', label: 'Category', fmt: v => v },
+    spendingReason: { id: 'spendingReason', label: 'Reason', fmt: v => v },
+    remainingBalance: { id: 'remainingBalance', label: 'Balance', fmt: v => '₹' + v },
+    note: { id: 'note', label: 'Note', fmt: v => v },
+    tomorrowIntention: { id: 'tomorrowIntention', label: "Tomorrow's Intention", fmt: v => v },
+  };
+
+  for (const [key, val] of Object.entries(updates)) {
+    if (key === 'mood') {
+      currentMood = val;
+      const moodMap = { happy: '😊', neutral: '😐', sad: '😔' };
+      document.querySelectorAll('.mood-btn').forEach(b => {
+        b.classList.toggle('active', b.textContent.trim() === moodMap[val]);
+      });
+      changed.push('Mood → ' + moodMap[val]);
+      continue;
+    }
+
+    if (key === 'spendingNecessary') {
+      spendingNecessary = val;
+      document.querySelectorAll('#spendingExtra .toggle-group .toggle-btn').forEach(b => {
+        b.classList.toggle('active', b.textContent.trim() === val);
+      });
+      changed.push('Necessary → ' + val);
+      continue;
+    }
+
+    if (fieldMap[key]) {
+      const el = document.getElementById(fieldMap[key].id);
+      if (el) {
+        el.value = val;
+        changed.push(fieldMap[key].label + ' → ' + fieldMap[key].fmt(val));
+      }
+    }
+  }
+
+  // Recalculate
+  if (updates.wakeTime || updates.sleepTime) calcSleep();
+  if (updates.tasksPlanned !== undefined || updates.tasksCompleted !== undefined) calcTasks();
+  if (updates.productiveHours !== undefined || updates.distractionHours !== undefined) calcFocus();
+  if (updates.moneySpent !== undefined) { onMoneyInput(); }
+  if (updates.remainingBalance !== undefined || updates.moneySpent !== undefined) checkBalance();
+
+  const msg = changed.length
+    ? '✓ Updated: ' + changed.join(', ')
+    : "Hmm, I couldn't extract any fields from that. Try rephrasing!";
+
+  addAiMsg(msg, changed.length ? 'bot' : 'error-msg');
+  localStorage.setItem('ai_last_response', JSON.stringify(updates));
+}
+
+// ══════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
