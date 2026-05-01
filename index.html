@@ -442,10 +442,10 @@ tr.row-r{background:rgba(255,107,107,.04)}
   <div class="tab-panel" id="tab-settings">
     <div class="settings-wrap">
       <div class="settings-section">
-        <div class="settings-title">🤖 AI Agent (Gemini)</div>
+        <div class="settings-title">🤖 AI Agent (OpenAI)</div>
         <div id="keyBanner" style="display:none;align-items:center;gap:10px;background:rgba(200,240,74,0.08);border:1px solid rgba(200,240,74,0.2);border-radius:10px;padding:12px 14px;margin-bottom:14px;">
           <span style="font-size:20px">🔐</span>
-          <div><div style="font-size:13px;font-weight:600;color:var(--green)">API Key Saved</div><div id="keyPreview" style="font-size:11px;color:var(--muted);font-family:monospace;margin-top:2px"></div></div>
+          <div><div style="font-size:13px;font-weight:600;color:var(--green)">OpenAI API Key Active</div><div id="keyPreview" style="font-size:11px;color:var(--muted);font-family:monospace;margin-top:2px"></div></div>
           <button onclick="removeGeminiKey()" style="margin-left:auto;background:rgba(255,107,107,0.12);border:1px solid rgba(255,107,107,0.2);border-radius:6px;color:var(--red);font-size:11px;font-weight:600;padding:4px 10px;cursor:pointer;white-space:nowrap">Remove</button>
         </div>
         <div id="noKeyBanner" style="display:none;align-items:center;gap:10px;background:rgba(255,107,107,0.07);border:1px solid rgba(255,107,107,0.18);border-radius:10px;padding:12px 14px;margin-bottom:14px;">
@@ -453,13 +453,13 @@ tr.row-r{background:rgba(255,107,107,.04)}
           <div style="font-size:13px;color:var(--red);font-weight:500">No API key set — AI Agent is disabled</div>
         </div>
         <div class="field">
-          <label>Enter / Update Gemini API Key</label>
-          <div class="key-row"><input type="password" id="geminiKey" placeholder="AIza..." autocomplete="off"><button class="save-key-btn" onclick="saveGeminiKey()">Save</button></div>
+          <label>Enter / Update OpenAI API Key</label>
+          <div class="key-row"><input type="password" id="geminiKey" placeholder="sk-..." autocomplete="off"><button class="save-key-btn" onclick="saveGeminiKey()">Save</button></div>
           <div class="key-status" id="keyStatus"></div>
         </div>
         <div style="background:var(--surface2);border-radius:10px;padding:13px;margin-top:12px;font-size:12px;color:var(--muted);line-height:1.7">
           <div style="font-weight:600;color:var(--text);margin-bottom:4px">🔒 Your key is stored permanently in this browser</div>
-          Get a free key → <strong style="color:var(--teal)">aistudio.google.com</strong>
+          Get a key → <strong style="color:var(--teal)">platform.openai.com/api-keys</strong>
         </div>
       </div>
       <div class="settings-section">
@@ -505,7 +505,7 @@ tr.row-r{background:rgba(255,107,107,.04)}
     <div class="ai-key-section">
       <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)">🔑 Gemini API Key</div>
       <div class="ai-key-row">
-        <input class="ai-key-input" type="password" id="aiKeyInput" placeholder="AIza...">
+        <input class="ai-key-input" type="password" id="aiKeyInput" placeholder="sk-...">
         <button class="ai-key-save" onclick="saveAiKey()">Save</button>
       </div>
       <div id="aiKeyStatus" style="font-size:12px;margin-top:6px;color:var(--muted)"></div>
@@ -759,31 +759,31 @@ function deleteEntry(id){if(!confirm('Delete this entry?'))return;saveEntries(ge
 // ═══════════════════════════════════════════
 //  SETTINGS (tracker)
 // ═══════════════════════════════════════════
-function loadGeminiKey(){const key=localStorage.getItem('gemini_api_key')||'';updateKeyBanners(key);checkAiBar();}
-function updateKeyBanners(key){const keyBanner=document.getElementById('keyBanner'),noKeyBanner=document.getElementById('noKeyBanner'),keyPreview=document.getElementById('keyPreview');if(key){keyBanner.style.display='flex';noKeyBanner.style.display='none';const masked=key.length>8?key.slice(0,4)+'•'.repeat(Math.min(key.length-8,16))+key.slice(-4):'••••••••';keyPreview.textContent=masked;}else{keyBanner.style.display='none';noKeyBanner.style.display='flex';}}
-function saveGeminiKey(){const key=document.getElementById('geminiKey').value.trim(),st=document.getElementById('keyStatus');if(!key){st.textContent='⚠ Please enter a key first.';st.className='key-status err';setTimeout(()=>{st.className='key-status';},3000);return;}localStorage.setItem('gemini_api_key',key);document.getElementById('geminiKey').value='';st.textContent='✓ Key saved permanently!';st.className='key-status ok';updateKeyBanners(key);checkAiBar();setTimeout(()=>{st.className='key-status';},3000);}
-function removeGeminiKey(){if(!confirm('Remove your Gemini API key?'))return;localStorage.removeItem('gemini_api_key');document.getElementById('geminiKey').value='';updateKeyBanners('');checkAiBar();showToast('API key removed');}
+function loadGeminiKey(){const key=getAiKey();updateKeyBanners(key);checkAiBar();}
+function updateKeyBanners(key){const keyBanner=document.getElementById('keyBanner'),noKeyBanner=document.getElementById('noKeyBanner'),keyPreview=document.getElementById('keyPreview');const valid=key&&key!=='YOUR_OPENAI_API_KEY_HERE';if(valid){keyBanner.style.display='flex';noKeyBanner.style.display='none';const masked=key.length>8?key.slice(0,4)+'•'.repeat(Math.min(key.length-8,16))+key.slice(-4):'••••••••';keyPreview.textContent=masked;}else{keyBanner.style.display='none';noKeyBanner.style.display='flex';}}
+function saveGeminiKey(){showToast('Key is hardcoded in the app source code');}
+function removeGeminiKey(){showToast('Key is hardcoded — edit the source to remove it');}
 function checkAiBar(){document.getElementById('noKeyMsg').style.display='none';document.getElementById('aiInput').disabled=false;document.getElementById('aiSendBtn').disabled=false;}
 function clearAllData(){if(!confirm('This will delete ALL tracker entries permanently. Are you sure?'))return;localStorage.removeItem('tracker_entries');renderLog();showToast('All entries cleared');}
 
 // ═══════════════════════════════════════════
 //  AI AGENT (tracker chat)
 // ═══════════════════════════════════════════
-const GEMINI_KEY_FN = () => localStorage.getItem('gemini_api_key') || '';
+const OPENAI_KEY_FN = () => getAiKey();
 
 function addAiMsg(text,type='bot'){const msgs=document.getElementById('aiMessages'),div=document.createElement('div');div.className='ai-msg '+type;div.textContent=text;msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;aiHistory.push({type,text});while(msgs.children.length>5)msgs.removeChild(msgs.firstChild);}
 
 async function sendAiMsg(){
   const input=document.getElementById('aiInput'),sendBtn=document.getElementById('aiSendBtn'),userText=input.value.trim();
   if(!userText)return;
-  const key=GEMINI_KEY_FN();
+  const key=OPENAI_KEY_FN();
   addAiMsg(userText,'user');input.value='';sendBtn.disabled=true;sendBtn.innerHTML='<span class="spinner"></span>';
   const systemPrompt=`You are a daily tracker form assistant. The user will give natural language input about their day. Extract the relevant fields and return ONLY a valid JSON object with the fields to update. Return ONLY JSON, no explanation, no markdown, no code fences.\n\nAvailable fields:\nwakeTime (HH:MM 24hr format)\nsleepTime (HH:MM 24hr format)\ntasksPlanned (number)\ntasksCompleted (number)\nproductiveHours (number)\ndistractionHours (number)\nmoneySpent (number)\nspendingNecessary (Yes/No/Partially)\nspendingCategory (exact: Food & Groceries / Transport / Education/Books / Health/Medical / Entertainment / Impulse/Craving / Other)\nspendingReason (string)\nremainingBalance (number)\nmood (happy/neutral/sad)\nnote (string)\ntomorrowIntention (string)\n\nOnly include fields mentioned by user.\nExample output: {"wakeTime":"06:30","tasksPlanned":10,"tasksCompleted":7,"mood":"happy"}`;
   try{
-    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:systemPrompt+'\n\nUser: '+userText}]}]})});
+    const res=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`},body:JSON.stringify({model:'gpt-4o-mini',messages:[{role:'system',content:systemPrompt},{role:'user',content:userText}],max_tokens:500})});
     const data=await res.json();
     if(data.error)throw new Error(data.error.message);
-    let raw=data.candidates?.[0]?.content?.parts?.[0]?.text||'';
+    let raw=data.choices?.[0]?.message?.content||'';
     raw=raw.replace(/```json|```/g,'').trim();
     const updates=JSON.parse(raw);
     applyAiUpdates(updates,userText);
@@ -963,9 +963,9 @@ function renderStreaks(){
 // ═══════════════════════════════════════════
 //  ANALYTICS AI
 // ═══════════════════════════════════════════
-function loadAiKey(){const key=localStorage.getItem('gemini_api_key')||'';const input=document.getElementById('aiKeyInput'),status=document.getElementById('aiKeyStatus');if(key){input.value='';const masked=key.length>8?key.slice(0,4)+'•'.repeat(Math.min(key.length-8,16))+key.slice(-4):'••••••••';status.innerHTML=`<span style="color:var(--green)">✓ Key saved — ${masked}</span>`;}else status.textContent='No key saved yet.';}
-function saveAiKey(){const key=document.getElementById('aiKeyInput').value.trim();if(!key)return;localStorage.setItem('gemini_api_key',key);document.getElementById('aiKeyInput').value='';document.getElementById('aiKeyStatus').innerHTML=`<span style="color:var(--green)">✓ Key saved!</span>`;showToast('API key saved');}
-function getAiKey(){return 'AIzaSyC3z9M9rlh7kclIFC9mKUU99KaIhWym294';}
+function loadAiKey(){const key=getAiKey();const input=document.getElementById('aiKeyInput'),status=document.getElementById('aiKeyStatus');if(key&&key!=='YOUR_OPENAI_API_KEY_HERE'){input.value='';const masked=key.length>8?key.slice(0,4)+'•'.repeat(Math.min(key.length-8,16))+key.slice(-4):'••••••••';status.innerHTML=`<span style="color:var(--green)">✓ Key active — ${masked}</span>`;}else status.textContent='Key is hardcoded in the app.';}
+function saveAiKey(){showToast('Key is hardcoded in the app source code');}
+function getAiKey(){return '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';}
 
 async function runAI(type){
   const key=getAiKey();if(!key){showToast('Add Gemini API key first');return;}
@@ -977,9 +977,9 @@ async function runAI(type){
   else{const spendData=analyticsEntries.filter(e=>e.moneySpent>0);prompt=`Analyze this spending data as a financial coach:\n1. Honest assessment of spending habits\n2. Unnecessary spending pattern\n3. Top category to cut back on\n4. Estimated monthly waste if pattern continues\n5. One practical change to make this week\nData: ${JSON.stringify(spendData,null,2)}`;}
   try{
     const cached=localStorage.getItem(cacheKey);if(cached){showResult(resultEl,cached,btn,type);return;}
-    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+    const res=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`},body:JSON.stringify({model:'gpt-4o-mini',messages:[{role:'user',content:prompt}],max_tokens:1000})});
     const json=await res.json();if(json.error)throw new Error(json.error.message);
-    const text=json.candidates?.[0]?.content?.parts?.[0]?.text||'No response received.';
+    const text=json.choices?.[0]?.message?.content||'No response received.';
     localStorage.setItem(cacheKey,text);showResult(resultEl,text,btn,type);
   }catch(err){btn.disabled=false;btn.innerHTML='▶ Retry';resultEl.innerHTML=`<span style="color:var(--red)">❌ ${err.message}</span>`;resultEl.classList.add('show');}
 }
